@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Relatórios</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('export_relatorios_pdf') }}">Exportar PDF</a>
+    <a class="btn btn-outline-success" href="{{ url_for('export_relatorios_xlsx') }}">Exportar Excel</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Militares Ativos</div>
+        <div class="display-6 fw-semibold">{{ total_ativos }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Militares Demitidos</div>
+        <div class="display-6 fw-semibold">{{ total_demitidos }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">Últimos 25 registros (geral)</div>
+  <div class="list-group list-group-flush">
+    {% for e in ultimos %}
+      <div class="list-group-item">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <div>
+            <div class="fw-semibold">{{ e.title }}</div>
+            <div class="text-muted small">
+              {{ e.created_at.strftime("%d/%m/%Y %H:%M") }} • {{ e.event_type }} •
+              militar: <b>{{ e.military.habbo_name }}</b> • por <b>{{ e.author.username }}</b>
+            </div>
+          </div>
+        </div>
+        {% if e.details %}
+          <div class="mt-2">{{ e.details }}</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="list-group-item text-muted">Sem registros.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

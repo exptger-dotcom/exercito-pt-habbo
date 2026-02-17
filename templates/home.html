@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Militares</h1>
+    <div class="text-muted small">Pesquisa, promoções, demissões e histórico.</div>
+  </div>
+  {% if can_register %}<a class="btn btn-success" href="{{ url_for('novo_militar') }}">+ Registrar Militar</a>{% endif %}
+</div>
+
+<form class="row g-2 mb-3">
+  <div class="col-md-6">
+    <input class="form-control" name="q" placeholder="Buscar por nick Habbo ou nome..." value="{{ q }}">
+  </div>
+  <div class="col-md-3">
+    <select class="form-select" name="status">
+      <option value="Ativo" {% if status=='Ativo' %}selected{% endif %}>Ativos</option>
+      <option value="Demitido" {% if status=='Demitido' %}selected{% endif %}>Demitidos</option>
+      <option value="Todos" {% if status=='Todos' %}selected{% endif %}>Todos</option>
+    </select>
+  </div>
+  <div class="col-md-3 d-grid">
+    <button class="btn btn-outline-success">Filtrar</button>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Nick Habbo</th>
+          <th>Nome</th>
+          <th>Patente</th>
+          <th>Status</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for m in militares %}
+        <tr>
+          <td>{{ m.id }}</td>
+          <td class="fw-semibold">{{ m.habbo_name }}</td>
+          <td>{{ m.real_name or "—" }}</td>
+          <td>{{ m.rank }}</td>
+          <td>
+            {% if m.status == "Ativo" %}
+              <span class="badge text-bg-success">Ativo</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Demitido</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-success" href="{{ url_for('militar_detalhe', mid=m.id) }}">Abrir</a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum militar encontrado.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

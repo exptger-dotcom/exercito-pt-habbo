@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4 mb-3">Novo usuário (Oficial)</h1>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Usuário</label>
+        <input class="form-control" name="username" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Senha</label>
+        <input type="password" class="form-control" name="password" required minlength="6">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Patente (Oficial)</label>
+        <select class="form-select" name="rank" required>
+          {% for r in officer_ranks %}
+            <option value="{{ r }}">{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-success">Criar</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('usuarios') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

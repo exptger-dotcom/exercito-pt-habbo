@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">Usuários (Oficiais)</h1>
+    <div class="text-muted small">Apenas oficiais podem entrar. Crie contas aqui.</div>
+  </div>
+  <a class="btn btn-success" href="{{ url_for('usuarios_novo') }}">+ Novo usuário</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Usuário</th>
+          <th>Patente</th>
+          <th>Status</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td class="fw-semibold">{{ u.username }}</td>
+          <td>{{ u.rank }}</td>
+          <td>
+            {% if u.active %}
+              <span class="badge text-bg-success">Ativo</span>
+            {% else %}
+              <span class="badge text-bg-secondary">Inativo</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('usuarios_toggle', uid=u.id) }}" class="d-inline">
+              <button class="btn btn-sm btn-outline-secondary" {% if u.id==user.id %}disabled{% endif %}>
+                {% if u.active %}Desativar{% else %}Ativar{% endif %}
+              </button>
+            </form>
+
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#pw{{u.id}}">Senha</button>
+          </td>
+        </tr>
+        <tr class="collapse" id="pw{{u.id}}">
+          <td colspan="5">
+            <form method="post" action="{{ url_for('usuarios_senha', uid=u.id) }}" class="row g-2 align-items-end">
+              <div class="col-md-5">
+                <label class="form-label small">Nova senha (mín. 6)</label>
+                <input type="password" class="form-control" name="newpass" required minlength="6">
+              </div>
+              <div class="col-md-3">
+                <button class="btn btn-primary">Atualizar senha</button>
+              </div>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

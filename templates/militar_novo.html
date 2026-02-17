@@ -1,0 +1,32 @@
+
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4 mb-3">Registrar novo militar</h1>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nick no Habbo</label>
+        <input class="form-control" name="habbo_name" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Nome (opcional)</label>
+        <input class="form-control" name="real_name">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Patente</label>
+        <select class="form-select" name="rank" required>
+          {% for r in ranks %}
+            <option value="{{ r }}">{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-success">Registrar</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

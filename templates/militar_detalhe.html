@@ -1,0 +1,154 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="h4 mb-1">{{ m.habbo_name }} <span class="text-muted">#{{ m.id }}</span></h1>
+    <div class="text-muted">
+      {{ m.real_name or "Sem nome real" }} • <b>{{ m.rank }}</b> •
+      {% if m.status == "Ativo" %}
+        <span class="badge text-bg-success">Ativo</span>
+      {% else %}
+        <span class="badge text-bg-secondary">Demitido</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('export_ficha_pdf', mid=m.id) }}">Exportar ficha (PDF)</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('home') }}">← Voltar</a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Ações</div>
+      <div class="card-body">
+        {% if not can_act %}
+          <div class="alert alert-warning small">
+            Este militar é <b>superior</b> à sua patente. Você pode apenas <b>ver o histórico</b>.
+          </div>
+        {% endif %}
+
+        {% if can_promote and can_act %}
+        <form method="post" action="{{ url_for('promover', mid=m.id) }}" class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="fw-semibold">Promoção</div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Nova patente</label>
+            <select class="form-select" name="new_rank">
+              {% for r in ranks %}
+                {% set r_idx = rank_map[r] %}
+                <option value="{{ r }}"
+                        {% if r==m.rank %}selected{% endif %}
+                        {% if cap_idx is none or r_idx > cap_idx %}disabled{% endif %}>
+                  {{ r }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Motivo (opcional)</label>
+            <textarea class="form-control" name="reason" rows="2" placeholder="Ex.: Mérito, tempo de serviço, avaliação..."></textarea>
+          </div>
+          <button class="btn btn-success w-100" {% if m.status!="Ativo" %}disabled{% endif %}>Registrar promoção</button>
+        </form>
+
+        <hr>
+        {% endif %}
+
+        
+        {% if can_demote and can_act %}
+        <form method="post" action="{{ url_for('rebaixar', mid=m.id) }}" class="mb-3">
+          <div class="fw-semibold mb-2">Rebaixar militar</div>
+          <div class="mb-2">
+            <label class="form-label small">Nova patente (inferior)</label>
+            <select class="form-select" name="new_rank">
+              {% for r in ranks %}
+                <option value="{{ r }}"
+                        {% if r==m.rank %}selected{% endif %}
+                        {% if rank_map[r] >= rank_map[m.rank] %}disabled{% endif %}>
+                  {{ r }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Motivo (opcional)</label>
+            <textarea class="form-control" name="reason" rows="2" placeholder="Ex.: quebra de conduta, decisão do comando..."></textarea>
+          </div>
+          <button class="btn btn-outline-warning w-100" {% if m.status!="Ativo" %}disabled{% endif %}>Registrar rebaixamento</button>
+        </form>
+        <hr>
+        {% endif %}
+<form method="post" action="{{ url_for('demitir', mid=m.id) }}" class="mb-3">
+          <div class="fw-semibold mb-2">Demissão</div>
+          <div class="mb-2">
+            <label class="form-label small">Motivo (opcional)</label>
+            <textarea class="form-control" name="reason" rows="2" placeholder="Ex.: Inatividade, quebra de conduta..."></textarea>
+          </div>
+          <button class="btn btn-outline-danger w-100" {% if m.status=="Demitido" or not can_dismiss or not can_act %}disabled{% endif %}>Demitir militar</button>
+          {% if not can_dismiss %}<div class="text-muted small mt-2">Somente <b>Coronel+</b> pode demitir.</div>{% endif %}
+{% if not can_act %}<div class="text-muted small mt-1">Inferiores não podem demitir superiores.</div>{% endif %}
+        </form>
+
+        <hr>
+
+        <form method="post" action="{{ url_for('reconhecer', mid=m.id) }}" class="mb-3">
+          <div class="fw-semibold mb-2">Reconhecimento</div>
+          <div class="mb-2">
+            <label class="form-label small">Título</label>
+            <input class="form-control" name="title" placeholder="Ex.: Destaque da semana" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Detalhes (opcional)</label>
+            <textarea class="form-control" name="details" rows="2" placeholder="Ex.: Excelente desempenho em..."></textarea>
+          </div>
+          <button class="btn btn-outline-success w-100" {% if not can_act %}disabled{% endif %}>Registrar reconhecimento</button>
+        </form>
+
+        <hr>
+
+        <form method="post" action="{{ url_for('relatorio_aula', mid=m.id) }}">
+          <div class="fw-semibold mb-2">Relatório de Aulas</div>
+          <div class="mb-2">
+            <label class="form-label small">Assunto</label>
+            <input class="form-control" name="assunto" placeholder="Ex.: Conduta, Formatura, Treinamento..." required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Resultado / Observações (opcional)</label>
+            <textarea class="form-control" name="resultado" rows="2" placeholder="Ex.: Aprovado, precisa melhorar..."></textarea>
+          </div>
+          <button class="btn btn-outline-primary w-100" {% if not can_act %}disabled{% endif %}>Registrar aula</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Histórico Militar</div>
+      <div class="list-group list-group-flush">
+        {% for e in m.events %}
+          <div class="list-group-item">
+            <div class="d-flex justify-content-between flex-wrap gap-2">
+              <div>
+                <div class="fw-semibold">{{ e.title }}</div>
+                <div class="text-muted small">
+                  {{ e.created_at.strftime("%d/%m/%Y %H:%M") }} • {{ e.event_type }} • por <b>{{ e.author.username }}</b> ({{ e.author.rank }})
+                </div>
+              </div>
+            </div>
+            {% if e.details %}
+              <div class="mt-2">{{ e.details }}</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="list-group-item text-muted">Sem registros ainda.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
